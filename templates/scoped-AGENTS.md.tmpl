@@ -1,0 +1,36 @@
+<!--
+Template: scoped AGENTS.md (per subsystem in a monorepo).
+Kept short. Inherits from root AGENTS.md; overrides only what differs.
+-->
+
+<!-- managed:readme-agents-doc:section=SCOPED_HEADER:BEGIN -->
+# AGENTS.md — {{SCOPE_PATH}}
+
+Scope: `{{SCOPE_PATH}}` — {{SCOPE_ONE_LINER}}
+
+Inherits from [root AGENTS.md](../AGENTS.md). Overrides only what differs.
+<!-- managed:readme-agents-doc:section=SCOPED_HEADER:END -->
+
+<!-- managed:readme-agents-doc:section=SCOPED_OVERRIDES:BEGIN -->
+## What's different here
+
+{{#OVERRIDES}}
+- **{{FIELD}}** — {{VALUE}}
+{{/OVERRIDES}}
+<!-- managed:readme-agents-doc:section=SCOPED_OVERRIDES:END -->
+
+<!-- managed:readme-agents-doc:section=SCOPED_COMMANDS:BEGIN -->
+## Local commands
+
+```{{SHELL_LANG}}
+{{SCOPED_COMMANDS}}
+```
+<!-- managed:readme-agents-doc:section=SCOPED_COMMANDS:END -->
+
+<!-- managed:readme-agents-doc:section=SCOPED_GOTCHAS:BEGIN -->
+## Local gotchas
+
+{{#SCOPED_GOTCHAS}}
+- **{{TITLE}}** — {{DESCRIPTION}}
+{{/SCOPED_GOTCHAS}}
+<!-- managed:readme-agents-doc:section=SCOPED_GOTCHAS:END -->

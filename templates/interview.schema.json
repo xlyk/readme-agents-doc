@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "readme-agents-doc interview",
+  "description": "Interview question bank + captured answers. Used by scripts/interview.py.",
+  "type": "object",
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prompt", "purpose"],
+        "properties": {
+          "id": { "type": "string" },
+          "prompt": { "type": "string" },
+          "purpose": { "type": "string", "enum": ["one_line_purpose", "purpose_paragraph", "use_when", "use_not_for", "audience", "differentiators", "gotchas", "architecture_note", "security", "pr_conventions"] },
+          "skip_when": {
+            "type": "object",
+            "description": "Skip this question when these fields are already populated.",
+            "additionalProperties": true
+          },
+          "required": { "type": "boolean" },
+          "candidate_answers": {
+            "type": "array",
+            "description": "Pre-populated candidates from Passes 1-2 + PR intel.",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_id": { "type": "string" },
+          "answer": { "type": "string" },
+          "chose_candidate": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

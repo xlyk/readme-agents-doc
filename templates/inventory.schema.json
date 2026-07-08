@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "readme-agents-doc inventory",
+  "description": "Structural facts discovered in Phase 2 (Recon). Written to .readme-agents-doc/inventory.json.",
+  "type": "object",
+  "required": ["project_name", "languages", "manifests", "entry_points", "generated_at"],
+  "properties": {
+    "generated_at": { "type": "string", "format": "date-time" },
+    "project_name": { "type": "string" },
+    "project_slug": { "type": "string" },
+    "root_path": { "type": "string" },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "file_count": { "type": "integer" },
+          "line_count": { "type": "integer" },
+          "primary": { "type": "boolean" }
+        }
+      }
+    },
+    "manifests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind"],
+        "properties": {
+          "path": { "type": "string" },
+          "kind": { "type": "string", "enum": ["package.json", "pyproject.toml", "setup.py", "Cargo.toml", "go.mod", "Gemfile", "pom.xml", "build.gradle", "composer.json", "Makefile", "Justfile", "Taskfile.yml", "other"] },
+          "fields": { "type": "object", "additionalProperties": true }
+        }
+      }
+    },
+    "frameworks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Detected frameworks e.g. fastapi, react, next, django, rails, actix, gin."
+    },
+    "entry_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string" },
+          "kind": { "type": "string", "enum": ["cli", "server", "worker", "library", "script", "other"] },
+          "language": { "type": "string" }
+        }
+      }
+    },
+    "datastores": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "external_services": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "commands": {
+      "type": "object",
+      "properties": {
+        "build": { "type": "array", "items": { "$ref": "#/definitions/command" } },
+        "test":  { "type": "array", "items": { "$ref": "#/definitions/command" } },
+        "lint":  { "type": "array", "items": { "$ref": "#/definitions/command" } },
+        "run":   { "type": "array", "items": { "$ref": "#/definitions/command" } },
+        "other": { "type": "array", "items": { "$ref": "#/definitions/command" } }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "enum": ["github-actions", "gitlab-ci", "circleci", "buildkite", "jenkins", "azure-pipelines", "none", "unknown"] },
+        "workflows": { "type": "array", "items": { "type": "string" } },
+        "required_checks": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "test_config": {
+      "type": "object",
+      "properties": {
+        "framework": { "type": "string" },
+        "paths": { "type": "array", "items": { "type": "string" } },
+        "coverage_target": { "type": "string" }
+      }
+    },
+    "style_config": {
+      "type": "object",
+      "properties": {
+        "formatter": { "type": "string" },
+        "linter": { "type": "string" },
+        "config_files": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "directory_map": {
+      "type": "array",
+      "description": "Top-2 directory levels only.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "purpose": { "type": "string" },
+          "file_count": { "type": "integer" }
+        }
+      }
+    },
+    "monorepo": {
+      "type": "object",
+      "properties": {
+        "is_monorepo": { "type": "boolean" },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "kind": { "type": "string" },
+              "one_liner": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    },
+    "git_remote": {
+      "type": "object",
+      "properties": {
+        "host": { "type": "string" },
+        "owner": { "type": "string" },
+        "repo": { "type": "string" },
+        "url": { "type": "string" }
+      }
+    }
+  },
+  "definitions": {
+    "command": {
+      "type": "object",
+      "required": ["cmd"],
+      "properties": {
+        "cmd": { "type": "string" },
+        "desc": { "type": "string" },
+        "source": { "type": "string", "description": "e.g. package.json:scripts.test" },
+        "verified": { "type": "boolean" }
+      }
+    }
+  }
+}

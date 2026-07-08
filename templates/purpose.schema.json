@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "readme-agents-doc purpose",
+  "description": "Purpose & gotchas discovered in Phase 3. Written to .readme-agents-doc/purpose.json.",
+  "type": "object",
+  "required": ["one_line_purpose", "purpose_paragraph", "generated_at"],
+  "properties": {
+    "generated_at": { "type": "string", "format": "date-time" },
+    "one_line_purpose": {
+      "type": "string",
+      "maxLength": 140,
+      "description": "Sub-tweet-length pitch used in headers and hero text."
+    },
+    "purpose_paragraph": {
+      "type": "string",
+      "description": "2-4 sentence 'why this project exists'. Must pass writing-clearly-and-concisely."
+    },
+    "use_when": { "type": "array", "items": { "type": "string" } },
+    "use_not_for": { "type": "array", "items": { "type": "string" } },
+    "audience": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["developer", "operator", "researcher", "end-user", "agent", "other"] }
+    },
+    "differentiators": {
+      "type": "array",
+      "description": "What sets this project apart from obvious alternatives.",
+      "items": { "type": "string" }
+    },
+    "gotchas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "description"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "warn", "critical"] },
+          "source": { "type": "string", "description": "URL or file:line reference" },
+          "source_label": { "type": "string" },
+          "discovered_via": { "type": "string", "enum": ["readme", "comment", "commit", "pr", "changelog", "interview", "other"] }
+        }
+      }
+    },
+    "pass_1_signals": {
+      "type": "object",
+      "description": "Raw signals from Pass 1 (existing docs).",
+      "additionalProperties": true
+    },
+    "pass_2_signals": {
+      "type": "object",
+      "description": "Raw signals from Pass 2 (structural markers).",
+      "additionalProperties": true
+    },
+    "interview_answers": {
+      "type": "array",
+      "description": "Pass 3 interview Q&A pairs.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "answer": { "type": "string" },
+          "question_id": { "type": "string" }
+        }
+      }
+    }
+  }
+}

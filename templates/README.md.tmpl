@@ -1,0 +1,102 @@
+<!--
+Template for README.md rendered by readme-agents-doc.
+Placeholders use {{VAR}} syntax; loops use {{#VAR}}…{{/VAR}}.
+Everything between managed markers is regenerated on re-run.
+Everything outside markers is preserved verbatim.
+-->
+
+<!-- managed:readme-agents-doc:section=HERO:BEGIN -->
+# {{PROJECT_NAME}}
+
+{{TAGLINE}}
+
+{{#BADGES}}
+[![{{LABEL}}]({{IMAGE}})]({{LINK}})
+{{/BADGES}}
+<!-- managed:readme-agents-doc:section=HERO:END -->
+
+<!-- managed:readme-agents-doc:section=WHY:BEGIN -->
+## Why {{PROJECT_NAME}}
+
+{{PURPOSE_PARAGRAPH}}
+
+**Use it when:** {{USE_WHEN}}
+
+**Don't use it for:** {{USE_NOT_FOR}}
+<!-- managed:readme-agents-doc:section=WHY:END -->
+
+<!-- managed:readme-agents-doc:section=QUICKSTART:BEGIN -->
+## Quickstart
+
+```{{QUICKSTART_LANG}}
+{{QUICKSTART_BLOCK}}
+```
+
+Expected result: {{QUICKSTART_EXPECT}}
+<!-- managed:readme-agents-doc:section=QUICKSTART:END -->
+
+<!-- managed:readme-agents-doc:section=FEATURES:BEGIN -->
+## Features
+
+{{#FEATURES}}
+- **{{NAME}}** — {{DESCRIPTION}}
+{{/FEATURES}}
+<!-- managed:readme-agents-doc:section=FEATURES:END -->
+
+<!-- managed:readme-agents-doc:section=USAGE:BEGIN -->
+## Usage
+
+{{#USAGE_EXAMPLES}}
+### {{TITLE}}
+
+```{{LANG}}
+{{CODE}}
+```
+
+{{NOTE}}
+{{/USAGE_EXAMPLES}}
+<!-- managed:readme-agents-doc:section=USAGE:END -->
+
+<!-- managed:readme-agents-doc:section=ARCHITECTURE:BEGIN -->
+## Architecture
+
+{{ARCHITECTURE_PARAGRAPH}}
+
+```mermaid
+{{MERMAID_DIAGRAM}}
+```
+
+**Request path (one trace):** {{REQUEST_TRACE}}
+<!-- managed:readme-agents-doc:section=ARCHITECTURE:END -->
+
+<!-- managed:readme-agents-doc:section=GOTCHAS:BEGIN -->
+## Gotchas
+
+{{#GOTCHAS}}
+- **{{TITLE}}** — {{DESCRIPTION}}{{#SOURCE}} ([source]({{SOURCE}})){{/SOURCE}}
+{{/GOTCHAS}}
+<!-- managed:readme-agents-doc:section=GOTCHAS:END -->
+
+<!-- managed:readme-agents-doc:section=DEVELOPMENT:BEGIN -->
+## Development
+
+**Prerequisites:** {{PREREQS}}
+
+```{{DEV_LANG}}
+{{DEV_SETUP}}
+```
+
+Common tasks:
+
+{{#DEV_TASKS}}
+- `{{CMD}}` — {{DESC}}
+{{/DEV_TASKS}}
+
+For agent workflows, contribution norms, and internal architecture, see [AGENTS.md](./AGENTS.md).
+<!-- managed:readme-agents-doc:section=DEVELOPMENT:END -->
+
+<!-- managed:readme-agents-doc:section=LICENSE:BEGIN -->
+## License
+
+{{LICENSE_NAME}}. See [LICENSE]({{LICENSE_PATH}}).
+<!-- managed:readme-agents-doc:section=LICENSE:END -->

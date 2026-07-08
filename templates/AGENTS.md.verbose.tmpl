@@ -1,0 +1,127 @@
+<!--
+Template: AGENTS.md (verbose variant, ≤200 lines target).
+Adds Directory Map, Decision Log, and Extended Examples on top of the thin template.
+-->
+
+<!-- managed:readme-agents-doc:section=PURPOSE:BEGIN -->
+# AGENTS.md — {{PROJECT_NAME}}
+
+{{ONE_LINE_PURPOSE}}
+
+{{PURPOSE_EXPANDED}}
+<!-- managed:readme-agents-doc:section=PURPOSE:END -->
+
+<!-- managed:readme-agents-doc:section=ARCHITECTURE:BEGIN -->
+## Architecture
+
+- **Language(s):** {{LANGUAGES}}
+- **Framework(s):** {{FRAMEWORKS}}
+- **Entry point(s):** {{ENTRYPOINTS}}
+- **Data stores:** {{DATASTORES}}
+- **External services:** {{EXTERNAL_SERVICES}}
+
+{{ARCHITECTURE_NOTES}}
+
+### Request trace
+
+{{REQUEST_TRACE}}
+
+### Directory map
+
+```
+{{DIRECTORY_MAP}}
+```
+<!-- managed:readme-agents-doc:section=ARCHITECTURE:END -->
+
+<!-- managed:readme-agents-doc:section=BUILD_TEST:BEGIN -->
+## Build, test, run
+
+```{{SHELL_LANG}}
+{{BUILD_CMD}}    # build
+{{TEST_CMD}}     # tests
+{{LINT_CMD}}     # lint
+{{RUN_CMD}}      # local run
+```
+
+### Common tasks
+
+{{#COMMON_TASKS}}
+- `{{CMD}}` — {{DESC}}
+{{/COMMON_TASKS}}
+
+All commands verified at generation time.
+<!-- managed:readme-agents-doc:section=BUILD_TEST:END -->
+
+<!-- managed:readme-agents-doc:section=STYLE:BEGIN -->
+## Code style
+
+- Formatter: `{{FORMATTER}}`
+- Linter: `{{LINTER}}`
+- Import order: {{IMPORT_ORDER}}
+- Naming: {{NAMING}}
+- Additional conventions: {{STYLE_NOTES}}
+<!-- managed:readme-agents-doc:section=STYLE:END -->
+
+<!-- managed:readme-agents-doc:section=TESTING:BEGIN -->
+## Testing
+
+- Framework: {{TEST_FRAMEWORK}}
+- Location: {{TEST_PATHS}}
+- Run a single test: `{{TEST_SINGLE_CMD}}`
+- Coverage requirement: {{COVERAGE_TARGET}}
+- Fixtures/mocks: {{FIXTURES}}
+
+{{TEST_NOTES}}
+<!-- managed:readme-agents-doc:section=TESTING:END -->
+
+<!-- managed:readme-agents-doc:section=SECURITY:BEGIN -->
+## Security & secrets
+
+- Secrets: {{SECRETS_LOCATION}}
+- Required env: {{REQUIRED_ENV}}
+- Auth: {{AUTH_MODEL}}
+- Threat model notes: {{THREAT_NOTES}}
+- Do not: {{SECURITY_DONOT}}
+<!-- managed:readme-agents-doc:section=SECURITY:END -->
+
+<!-- managed:readme-agents-doc:section=PR_CONVENTIONS:BEGIN -->
+## PR conventions
+
+- Commit style: {{COMMIT_STYLE}}
+- Branch naming: {{BRANCH_NAMING}}
+- Required labels: {{REQUIRED_LABELS}}
+- Required CI checks: {{CI_CHECKS}}
+- Reviewer expectations: {{REVIEWER_NOTES}}
+
+### Recent breaking changes
+
+{{#BREAKING_CHANGES}}
+- **{{DATE}}** — {{TITLE}}: {{DESC}} ([PR #{{NUM}}]({{URL}}))
+{{/BREAKING_CHANGES}}
+<!-- managed:readme-agents-doc:section=PR_CONVENTIONS:END -->
+
+<!-- managed:readme-agents-doc:section=GOTCHAS:BEGIN -->
+## Gotchas — read before editing
+
+{{#GOTCHAS}}
+- **{{TITLE}}** — {{DESCRIPTION}}{{#SOURCE}} (see [{{SOURCE_LABEL}}]({{SOURCE}})){{/SOURCE}}
+{{/GOTCHAS}}
+<!-- managed:readme-agents-doc:section=GOTCHAS:END -->
+
+<!-- managed:readme-agents-doc:section=DECISIONS:BEGIN -->
+## Design decisions worth knowing
+
+{{#DECISIONS}}
+- **{{TITLE}}** — {{RATIONALE}}
+{{/DECISIONS}}
+<!-- managed:readme-agents-doc:section=DECISIONS:END -->
+
+<!-- managed:readme-agents-doc:section=SCOPED:BEGIN -->
+{{#SCOPED_AGENTS}}
+## Scoped AGENTS.md files
+
+{{#PATHS}}
+- [`{{PATH}}`]({{PATH}}) — {{DESC}}
+{{/PATHS}}
+{{/SCOPED_AGENTS}}
+<!-- managed:readme-agents-doc:section=SCOPED:END -->

@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "readme-agents-doc PR intelligence",
+  "description": "Findings from Phase 3.5 (gh CLI). Written to .readme-agents-doc/pr-intel.json.",
+  "type": "object",
+  "required": ["repo", "generated_at"],
+  "properties": {
+    "generated_at": { "type": "string", "format": "date-time" },
+    "repo": {
+      "type": "object",
+      "required": ["owner", "name"],
+      "properties": {
+        "owner": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "default_branch": { "type": "string" },
+        "topics": { "type": "array", "items": { "type": "string" } },
+        "created_at": { "type": "string", "format": "date-time" },
+        "pushed_at": { "type": "string", "format": "date-time" },
+        "stars": { "type": "integer" },
+        "license": { "type": "string" }
+      }
+    },
+    "recent_merged_prs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "integer" },
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "merged_at": { "type": "string", "format": "date-time" },
+          "author": { "type": "string" },
+          "labels": { "type": "array", "items": { "type": "string" } },
+          "body_snippet": { "type": "string" }
+        }
+      }
+    },
+    "breaking_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "integer" },
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "date": { "type": "string", "format": "date-time" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "review_gotchas": {
+      "type": "array",
+      "description": "Quotes from PR review threads matching gotcha/note/watch-out/footgun patterns.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pr_number": { "type": "integer" },
+          "url": { "type": "string" },
+          "quote": { "type": "string" },
+          "author": { "type": "string" }
+        }
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "color": { "type": "string" }
+        }
+      }
+    },
+    "commit_conventions": {
+      "type": "object",
+      "properties": {
+        "style": { "type": "string", "enum": ["conventional-commits", "angular", "gitmoji", "freeform", "unknown"] },
+        "sample": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "required_ci_checks": { "type": "array", "items": { "type": "string" } },
+    "release_cadence": {
+      "type": "object",
+      "properties": {
+        "count_last_year": { "type": "integer" },
+        "latest_version": { "type": "string" },
+        "latest_date": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}
