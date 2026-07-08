@@ -58,6 +58,7 @@ fi
 
 mkdir -p "$(dirname "$OUT_PATH")"
 TMP="$(mktemp -d)"
+export TMP
 trap 'rm -rf "$TMP"' EXIT
 
 SINCE_DATE="$(python3 -c "import datetime; print((datetime.date.today() - datetime.timedelta(days=${LOOKBACK_DAYS})).isoformat())")"

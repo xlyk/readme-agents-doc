@@ -1,0 +1,30 @@
+# Generated readme-agents-doc cache.
+.readme-agents-doc/
+
+# Python bytecode and test caches.
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local virtual environments.
+.venv/
+venv/
+env/
+
+# Build and packaging output.
+build/
+dist/
+*.egg-info/
+
+# Local environment and OS/editor files.
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/

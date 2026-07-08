@@ -127,10 +127,10 @@ except Exception:
 cfg["rtk_mode"] = "$RTK_RESOLVED"
 cfg["sg_mode"]  = "$SG_RESOLVED"
 cfg["gh_mode"]  = "$GH_RESOLVED"
-cfg["rtk_installed"] = $RTK_INSTALLED
-cfg["sg_installed"]  = $SG_INSTALLED
-cfg["gh_installed"]  = $GH_INSTALLED
-cfg["gh_authed"]     = $GH_AUTHED
+cfg["rtk_installed"] = json.loads("$RTK_INSTALLED")
+cfg["sg_installed"]  = json.loads("$SG_INSTALLED")
+cfg["gh_installed"]  = json.loads("$GH_INSTALLED")
+cfg["gh_authed"]     = json.loads("$GH_AUTHED")
 with open(p, "w") as f: json.dump(cfg, f, indent=2)
 PY
 
