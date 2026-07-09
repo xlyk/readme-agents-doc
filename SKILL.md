@@ -1,9 +1,9 @@
 ---
 name: readme-agents-doc
-description: Generates and idempotently updates high-quality README.md and AGENTS.md files for any repository. Uses a 4-phase recon pass (manifests → architecture → conventions → artifacts), then a Purpose & Gotchas discovery phase, then optional PR intelligence via gh, then heading-anchored template rendering for safe re-runs. Optionally leverages RTK for token compression, ast-grep for AST-aware code exploration, and gh for merged-PR context. Nests writing-clearly-and-concisely for prose quality.
+description: Generates and idempotently updates high-quality README.md and AGENTS.md files for any repository. Runs a fixed step-by-step pipeline — a 4-phase recon pass (manifests → architecture → conventions → artifacts), a Purpose & Gotchas discovery phase, optional PR intelligence via gh, then heading-anchored template rendering for safe re-runs — stopping to ask the user at defined decision gates. Optionally leverages RTK for token compression, ast-grep for AST-aware code exploration, and gh for merged-PR context. Nests writing-clearly-and-concisely for prose quality.
 license: MIT
 metadata:
-  version: '1.0.0'
+  version: '1.1.0'
 ---
 
 # readme-agents-doc
@@ -16,6 +16,25 @@ Generate or refresh a project's `README.md` and `AGENTS.md` (and optionally `CLA
 - User wants to bootstrap agent instructions for a repository
 - User wants a doc-drift check (report only, no writes)
 - User wants a `CLAUDE.md` bridge that imports `AGENTS.md`
+
+## Execution contract
+
+This skill runs as a fixed sequence, not as reference reading. Follow it exactly.
+
+1. **Track every phase.** Before starting, create one todo per phase below (0 → 6). Mark it in-progress when you begin and completed only when its actions *and* any gate are done.
+2. **In order, no skipping.** Run the phases in sequence. Do not batch, reorder, or drop one. If a phase is genuinely not applicable (e.g. Phase 3.5 under `--offline`), mark it completed with a one-line reason rather than skipping silently.
+3. **Load before acting.** Load the references a phase lists *before* running that phase's actions. Never write prose before Phase 5 loads `prose-standards.md`.
+4. **Stop at every gate.** A `[GATE Gn]` marks a decision that is the user's to make. When its trigger fires, STOP and use AskUserQuestion with the options shown, then act on the answer — never guess past it. When a script emits `{"action":"prompt_user", …}` or a questions plan on stdout, that *is* a gate: surface it.
+5. **Evidence before claims.** Call a command working only after Phase 4 verified it. Call the run done only after Phase 6 passes (or the user overrode a failure at G4).
+
+## Gates — when to stop and ask
+
+| Gate | Fires when | Ask | Then |
+|---|---|---|---|
+| **G1 · Tools** | Phase 0 `preflight.sh` emits a `prompt_user` action (a tool is missing) | Install rtk / ast-grep / gh, proceed with what's present, or skip? | Persist the choice to `config.json`; export `RTK_MODE`/`SG_MODE`/`GH_MODE` |
+| **G2 · Adoption** | Phase 1 finds an existing `README.md`/`AGENTS.md` with none of the skill's headings | Merge sections in (preserve existing prose) / full replace / cancel | Record the choice; **merge is the default**. Give existing prose its own heading so it is preserved |
+| **G3 · Purpose** | Phase 3 `extract_purpose.py` reports gaps (`use_when`, `use_not_for`, why-it-exists) | Run `interview.py --plan`, ask its questions one at a time, capture answers | Pipe answers back via `interview.py --apply`; merge into `purpose.json` |
+| **G4 · Verify** | Phase 6 `verify.py` exits 2 (rubric failure) or 3 (secret) | Fix / override / abort (a secret at exit 3 is abort-only — rotate it) | Fix and re-verify, or write with an explicit override note |
 
 ## Design principles
 
@@ -42,13 +61,19 @@ Prose quality is enforced by the nested skill at `assets/writing-clearly-and-con
 
 ## Workflow — 7 phases
 
+Each phase is a step in the contract above. Run them in order; stop at the gates.
+
 ### Phase 0 — Preflight
-Run `scripts/preflight.sh`. Reads `.readme-agents-doc/config.json`. If absent, presents a combined install prompt for RTK, ast-grep, and gh. Persists choice. Exports `RTK_MODE`, `SG_MODE`, `GH_MODE`.
+1. Run `scripts/preflight.sh`. It reads `.readme-agents-doc/config.json`; if absent, it resolves each tool to on/off/prompt.
+2. **[GATE G1]** If it emits `{"action":"prompt_user", …}`, STOP and ask the user which tools to install/use, then persist and re-run so the modes resolve.
+3. Export `RTK_MODE`, `SG_MODE`, `GH_MODE` for downstream steps.
 
 **Load:** `references/rtk-integration.md`, `references/ast-grep-patterns.md`, `references/pr-intelligence.md` (only the sections matching enabled tools).
 
 ### Phase 1 — Audit
-Read existing `README.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, CI workflow files, and `CHANGELOG.md`. Note which section headings the skill owns (see `references/managed-regions.md`); everything under a heading the templates don't own — and the title/intro preamble — is human-authored and preserved verbatim.
+1. Read existing `README.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, CI workflow files, and `CHANGELOG.md`.
+2. Identify which section headings the skill owns (see `references/managed-regions.md`). Everything under a heading the templates don't own — and the title/intro preamble — is human-authored and must be preserved verbatim.
+3. **[GATE G2]** If a target file exists but contains none of the skill's headings, STOP and ask: merge sections in (default, preserves prose) / full replace / cancel. Persist the choice.
 
 **Load:** `references/managed-regions.md`
 
@@ -63,7 +88,7 @@ Run `scripts/extract_purpose.py` for the 3-pass discovery:
 
 1. **Pass 1 — Existing signals**: README intro, manifest description, `gh repo view` (if `GH_MODE=on`), commit messages, `CHANGELOG.md`.
 2. **Pass 2 — Structural signals**: `TODO`/`FIXME`/`HACK`/`XXX`/`WARNING` comments, deprecation markers (via ast-grep when available), warn/panic messages, feature flags, env-var checks.
-3. **Pass 3 — Targeted interview**: run `scripts/interview.py` only when Passes 1–2 leave gaps. Uses `references/interview-questions.md`.
+3. **Pass 3 — Targeted interview**: **[GATE G3]** when Passes 1–2 leave gaps, run `scripts/interview.py --plan`, ask the user its questions (one at a time), and merge answers back with `--apply`. Uses `references/interview-questions.md`.
 
 Emits `.readme-agents-doc/purpose.json`.
 
@@ -81,7 +106,7 @@ Run `scripts/gh_intel.sh`. Eight sub-passes:
 - `3.5g` — required CI checks
 - `3.5h` — release cadence (optional badge/version signal)
 
-Emits `.readme-agents-doc/pr-intel.json`. Feeds pre-populated gotcha candidates back to Phase 3's interview.
+Emits `.readme-agents-doc/pr-intel.json`. Feeds pre-populated gotcha candidates back to Phase 3's interview. Skip under `--offline` (mark the phase done with that reason).
 
 **Load:** `references/pr-intelligence.md`, `references/gh-query-recipes.md`
 
@@ -91,9 +116,8 @@ Run `scripts/extract_commands.py` to auto-pull build/test/lint commands from `Ma
 **Load:** `references/stack-fingerprints.md`
 
 ### Phase 5 — Generate/Update
-Run `scripts/render.py`. Fills `templates/README.md.tmpl` and `templates/AGENTS.md.tmpl` from `inventory.json` + `purpose.json` + `pr-intel.json`. Idempotent: on re-run it rewrites only the sections it owns (matched by heading), preserves other sections and the preamble verbatim, and appends any newly-added template sections. Emits scoped `AGENTS.md` per detected subsystem. Emits `CLAUDE.md` bridge if `--emit-claude-bridge` is set.
-
-**Before any prose is written, load** `references/prose-standards.md` (which loads the nested writing skill).
+1. **Before any prose is written, load** `references/prose-standards.md` (which loads the nested writing skill).
+2. Run `scripts/render.py`. Fills `templates/README.md.tmpl` and `templates/AGENTS.md.tmpl` from `inventory.json` + `purpose.json` + `pr-intel.json`. Idempotent: on re-run it rewrites only the sections it owns (matched by heading), preserves other sections and the preamble verbatim, and appends any newly-added template sections. Emits scoped `AGENTS.md` per detected subsystem. Emits `CLAUDE.md` bridge if `--emit-claude-bridge` is set.
 
 **Load:** `references/readme-anatomy.md`, `references/agents-md-spec.md`, `references/nested-scoping.md`, `references/example-outputs.md`
 **Load if bridging:** `references/claude-md-bridge.md`
@@ -110,6 +134,8 @@ Run `scripts/verify.py`. Checks:
 - Prose passes `signs-of-ai-writing.md` scan (no puffery, no LLM tells)
 - If `RTK_MODE=on`, reports `rtk gain` savings
 
+**[GATE G4]** On exit 2 (rubric failure), STOP and ask: fix / override / abort. On exit 3 (secret detected), abort and tell the user to rotate it — never write.
+
 **Load:** `references/quality-rubric.md`, `references/anti-patterns.md`, `assets/writing-clearly-and-concisely/signs-of-ai-writing.md`
 
 ## Modes
@@ -123,7 +149,7 @@ Run `scripts/verify.py`. Checks:
 
 ## First-time run vs re-run
 
-- **First run**: none of the skill's section headings are present. Skill offers to merge its sections in (recommended — preserves existing prose under its own headings) or full replace. Persists choice.
+- **First run**: none of the skill's section headings are present. At [GATE G2] the skill offers to merge its sections in (recommended — preserves existing prose under its own headings) or full replace. Persists the choice.
 - **Re-run**: only sections whose headings the skill owns are re-rendered. Other sections and the title/intro preamble are preserved verbatim.
 
 ## Artifacts
