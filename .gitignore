@@ -1,6 +1,9 @@
 # Generated readme-agents-doc cache.
 .readme-agents-doc/
 
+# Per-install provenance written by scripts/install.sh (installed copy only).
+.install-meta.json
+
 # Python bytecode and test caches.
 __pycache__/
 *.py[cod]

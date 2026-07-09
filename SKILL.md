@@ -3,7 +3,7 @@ name: readme-agents-doc
 description: Generates and idempotently updates high-quality README.md and AGENTS.md files for any repository. Runs a fixed step-by-step pipeline — a 4-phase recon pass (manifests → architecture → conventions → artifacts), a Purpose & Gotchas discovery phase, optional PR intelligence via gh, then heading-anchored template rendering for safe re-runs — stopping to ask the user at defined decision gates. Optionally leverages RTK for token compression, ast-grep for AST-aware code exploration, and gh for merged-PR context. Nests writing-clearly-and-concisely for prose quality.
 license: MIT
 metadata:
-  version: '1.1.0'
+  version: '1.2.0'
 ---
 
 # readme-agents-doc
@@ -31,6 +31,7 @@ This skill runs as a fixed sequence, not as reference reading. Follow it exactly
 
 | Gate | Fires when | Ask | Then |
 |---|---|---|---|
+| **G0 · Update** | Phase 0 `check_update.sh` reports `update_available: true` (installed copy is behind source `main`) | Reinstall the newer skill now, or continue on the current version? | On reinstall: run `scripts/install.sh` and restart the skill so the new version runs |
 | **G1 · Tools** | Phase 0 `preflight.sh` emits a `prompt_user` action (a tool is missing) | Install rtk / ast-grep / gh, proceed with what's present, or skip? | Persist the choice to `config.json`; export `RTK_MODE`/`SG_MODE`/`GH_MODE` |
 | **G2 · Adoption** | Phase 1 finds an existing `README.md`/`AGENTS.md` with none of the skill's headings | Merge sections in (preserve existing prose) / full replace / cancel | Record the choice; **merge is the default**. Give existing prose its own heading so it is preserved |
 | **G3 · Purpose** | Phase 3 `extract_purpose.py` reports gaps (`use_when`, `use_not_for`, why-it-exists) | Run `interview.py --plan`, ask its questions one at a time, capture answers | Pipe answers back via `interview.py --apply`; merge into `purpose.json` |
@@ -64,9 +65,10 @@ Prose quality is enforced by the nested skill at `assets/writing-clearly-and-con
 Each phase is a step in the contract above. Run them in order; stop at the gates.
 
 ### Phase 0 — Preflight
-1. Run `scripts/preflight.sh`. It reads `.readme-agents-doc/config.json`; if absent, it resolves each tool to on/off/prompt.
-2. **[GATE G1]** If it emits `{"action":"prompt_user", …}`, STOP and ask the user which tools to install/use, then persist and re-run so the modes resolve.
-3. Export `RTK_MODE`, `SG_MODE`, `GH_MODE` for downstream steps.
+1. Run `scripts/check_update.sh` (best-effort; ignore if it reports `checked:false`). **[GATE G0]** If `update_available` is true, STOP and ask whether to reinstall now (`scripts/install.sh`) or continue on the current version.
+2. Run `scripts/preflight.sh`. It reads `.readme-agents-doc/config.json`; if absent, it resolves each tool to on/off/prompt.
+3. **[GATE G1]** If it emits `{"action":"prompt_user", …}`, STOP and ask the user which tools to install/use, then persist and re-run so the modes resolve.
+4. Export `RTK_MODE`, `SG_MODE`, `GH_MODE` for downstream steps.
 
 **Load:** `references/rtk-integration.md`, `references/ast-grep-patterns.md`, `references/pr-intelligence.md` (only the sections matching enabled tools).
 
@@ -159,3 +161,8 @@ Run `scripts/verify.py`. Checks:
 - `.readme-agents-doc/config.json` (tool preferences, gitignore-friendly)
 - `.readme-agents-doc/inventory.json`, `purpose.json`, `pr-intel.json` (recon cache)
 - `.readme-agents-doc/drift-report.md` (only if `--drift-check-only`)
+
+## Installing / updating the skill
+
+- Install (or reinstall) with `scripts/install.sh [SOURCE_REPO] [DEST_DIR]`. It copies the tree into `~/.claude/skills/readme-agents-doc` and writes `.install-meta.json` (source path + installed commit SHA + version).
+- `scripts/check_update.sh` reads that metadata, fetches the source's `origin/main`, and reports whether the install is behind — this backs [GATE G0]. Bump `metadata.version` above whenever behavior changes.
