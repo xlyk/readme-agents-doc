@@ -28,31 +28,29 @@ Examples that DO NOT qualify:
 - Test commands — belongs in AGENTS.md
 - Repository conventions — belongs in AGENTS.md
 
-Anything an editor-agent should know belongs in AGENTS.md. Only Claude-only guidance goes in the `CLAUDE_EXTRAS` region.
+Anything an editor-agent should know belongs in AGENTS.md. Only Claude-only guidance goes under the `## Claude-specific notes` heading.
 
 ## Template layout
 
 ```markdown
-<!-- managed:readme-agents-doc:section=CLAUDE_BRIDGE:BEGIN -->
 # CLAUDE.md
 
 @AGENTS.md
-<!-- managed:readme-agents-doc:section=CLAUDE_BRIDGE:END -->
 
-<!-- managed:readme-agents-doc:section=CLAUDE_EXTRAS:BEGIN -->
+## Claude-specific notes
+
 {{CLAUDE_EXTRAS}}
-<!-- managed:readme-agents-doc:section=CLAUDE_EXTRAS:END -->
 ```
 
-The `CLAUDE_BRIDGE` region is agent-owned (regenerated). The `CLAUDE_EXTRAS` region is agent-owned only in the sense that the skill inserts placeholder content on first run; on re-run, existing user content in that region is preserved because it sits between fresh BEGIN/END markers and nothing new is inserted unless the user rerun with `--reset-claude-extras`.
+The `# CLAUDE.md` + `@AGENTS.md` bridge is the preamble — written on first run and preserved thereafter. `## Claude-specific notes` is a managed section: the skill seeds it on first run, and on re-run your content under that heading is preserved (the skill only rewrites it when you pass `--reset-claude-extras`).
 
 ## Handling an existing CLAUDE.md
 
 First run with an existing CLAUDE.md that doesn't import AGENTS.md:
 
 1. Skill detects no `@AGENTS.md` reference
-2. Prompts: "Convert to bridge (wrap existing content in CLAUDE_EXTRAS) / cancel"
-3. On accept: wraps existing content in `CLAUDE_EXTRAS` markers and adds the `CLAUDE_BRIDGE` region at top
+2. Prompts: "Convert to bridge (move existing content under `## Claude-specific notes`) / cancel"
+3. On accept: moves existing content under the `## Claude-specific notes` heading and puts `# CLAUDE.md` + `@AGENTS.md` at the top
 
 Re-runs treat the file as a bridge from then on.
 

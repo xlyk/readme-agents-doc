@@ -1,18 +1,9 @@
-<!--
-Template: AGENTS.md (thin variant, ≤120 lines target).
-Canonical source of truth for agent workflows. README.md links here; CLAUDE.md imports here.
-Size cap: 32 KiB (Codex limit).
--->
-
-<!-- managed:readme-agents-doc:section=PURPOSE:BEGIN -->
 # AGENTS.md — {{PROJECT_NAME}}
 
 {{ONE_LINE_PURPOSE}}
 
 Agents working in this repo should read this file before touching code.
-<!-- managed:readme-agents-doc:section=PURPOSE:END -->
 
-<!-- managed:readme-agents-doc:section=ARCHITECTURE:BEGIN -->
 ## Architecture at a glance
 
 - **Language(s):** {{LANGUAGES}}
@@ -22,9 +13,7 @@ Agents working in this repo should read this file before touching code.
 - **External services:** {{EXTERNAL_SERVICES}}
 
 {{ARCHITECTURE_NOTES}}
-<!-- managed:readme-agents-doc:section=ARCHITECTURE:END -->
 
-<!-- managed:readme-agents-doc:section=BUILD_TEST:BEGIN -->
 ## Build, test, run
 
 ```{{SHELL_LANG}}
@@ -35,17 +24,13 @@ Agents working in this repo should read this file before touching code.
 ```
 
 All commands above were verified via `--help` probe at generation time.
-<!-- managed:readme-agents-doc:section=BUILD_TEST:END -->
 
-<!-- managed:readme-agents-doc:section=STYLE:BEGIN -->
 ## Code style
 
 - Formatter: `{{FORMATTER}}` — run before commit.
 - Linter: `{{LINTER}}` — must pass CI.
 - Additional conventions: {{STYLE_NOTES}}
-<!-- managed:readme-agents-doc:section=STYLE:END -->
 
-<!-- managed:readme-agents-doc:section=TESTING:BEGIN -->
 ## Testing
 
 - Framework: {{TEST_FRAMEWORK}}
@@ -54,18 +39,14 @@ All commands above were verified via `--help` probe at generation time.
 - Coverage requirement: {{COVERAGE_TARGET}}
 
 {{TEST_NOTES}}
-<!-- managed:readme-agents-doc:section=TESTING:END -->
 
-<!-- managed:readme-agents-doc:section=SECURITY:BEGIN -->
 ## Security & secrets
 
 - Secrets live in {{SECRETS_LOCATION}} — never commit.
 - Required env vars: {{REQUIRED_ENV}}
 - Auth model: {{AUTH_MODEL}}
 - Do not: {{SECURITY_DONOT}}
-<!-- managed:readme-agents-doc:section=SECURITY:END -->
 
-<!-- managed:readme-agents-doc:section=PR_CONVENTIONS:BEGIN -->
 ## PR conventions
 
 - Commit style: {{COMMIT_STYLE}}
@@ -73,17 +54,13 @@ All commands above were verified via `--help` probe at generation time.
 - Required labels: {{REQUIRED_LABELS}}
 - Required CI checks: {{CI_CHECKS}}
 - Reviewer expectations: {{REVIEWER_NOTES}}
-<!-- managed:readme-agents-doc:section=PR_CONVENTIONS:END -->
 
-<!-- managed:readme-agents-doc:section=GOTCHAS:BEGIN -->
-## Gotchas — read before editing
+## Gotchas
 
 {{#GOTCHAS}}
 - **{{TITLE}}** — {{DESCRIPTION}}{{#SOURCE}} (see [{{SOURCE_LABEL}}]({{SOURCE}})){{/SOURCE}}
 {{/GOTCHAS}}
-<!-- managed:readme-agents-doc:section=GOTCHAS:END -->
 
-<!-- managed:readme-agents-doc:section=SCOPED:BEGIN -->
 {{#SCOPED_AGENTS}}
 ## Scoped AGENTS.md files
 
@@ -91,4 +68,3 @@ All commands above were verified via `--help` probe at generation time.
 - [`{{PATH}}`]({{PATH}}) — {{DESC}}
 {{/PATHS}}
 {{/SCOPED_AGENTS}}
-<!-- managed:readme-agents-doc:section=SCOPED:END -->

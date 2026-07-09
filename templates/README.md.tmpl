@@ -1,11 +1,3 @@
-<!--
-Template for README.md rendered by readme-agents-doc.
-Placeholders use {{VAR}} syntax; loops use {{#VAR}}…{{/VAR}}.
-Everything between managed markers is regenerated on re-run.
-Everything outside markers is preserved verbatim.
--->
-
-<!-- managed:readme-agents-doc:section=HERO:BEGIN -->
 # {{PROJECT_NAME}}
 
 {{TAGLINE}}
@@ -13,9 +5,7 @@ Everything outside markers is preserved verbatim.
 {{#BADGES}}
 [![{{LABEL}}]({{IMAGE}})]({{LINK}})
 {{/BADGES}}
-<!-- managed:readme-agents-doc:section=HERO:END -->
 
-<!-- managed:readme-agents-doc:section=WHY:BEGIN -->
 ## Why {{PROJECT_NAME}}
 
 {{PURPOSE_PARAGRAPH}}
@@ -23,9 +13,7 @@ Everything outside markers is preserved verbatim.
 **Use it when:** {{USE_WHEN}}
 
 **Don't use it for:** {{USE_NOT_FOR}}
-<!-- managed:readme-agents-doc:section=WHY:END -->
 
-<!-- managed:readme-agents-doc:section=QUICKSTART:BEGIN -->
 ## Quickstart
 
 ```{{QUICKSTART_LANG}}
@@ -33,17 +21,13 @@ Everything outside markers is preserved verbatim.
 ```
 
 Expected result: {{QUICKSTART_EXPECT}}
-<!-- managed:readme-agents-doc:section=QUICKSTART:END -->
 
-<!-- managed:readme-agents-doc:section=FEATURES:BEGIN -->
 ## Features
 
 {{#FEATURES}}
 - **{{NAME}}** — {{DESCRIPTION}}
 {{/FEATURES}}
-<!-- managed:readme-agents-doc:section=FEATURES:END -->
 
-<!-- managed:readme-agents-doc:section=USAGE:BEGIN -->
 ## Usage
 
 {{#USAGE_EXAMPLES}}
@@ -55,9 +39,7 @@ Expected result: {{QUICKSTART_EXPECT}}
 
 {{NOTE}}
 {{/USAGE_EXAMPLES}}
-<!-- managed:readme-agents-doc:section=USAGE:END -->
 
-<!-- managed:readme-agents-doc:section=ARCHITECTURE:BEGIN -->
 ## Architecture
 
 {{ARCHITECTURE_PARAGRAPH}}
@@ -67,17 +49,13 @@ Expected result: {{QUICKSTART_EXPECT}}
 ```
 
 **Request path (one trace):** {{REQUEST_TRACE}}
-<!-- managed:readme-agents-doc:section=ARCHITECTURE:END -->
 
-<!-- managed:readme-agents-doc:section=GOTCHAS:BEGIN -->
 ## Gotchas
 
 {{#GOTCHAS}}
 - **{{TITLE}}** — {{DESCRIPTION}}{{#SOURCE}} ([source]({{SOURCE}})){{/SOURCE}}
 {{/GOTCHAS}}
-<!-- managed:readme-agents-doc:section=GOTCHAS:END -->
 
-<!-- managed:readme-agents-doc:section=DEVELOPMENT:BEGIN -->
 ## Development
 
 **Prerequisites:** {{PREREQS}}
@@ -93,10 +71,7 @@ Common tasks:
 {{/DEV_TASKS}}
 
 For agent workflows, contribution norms, and internal architecture, see [AGENTS.md](./AGENTS.md).
-<!-- managed:readme-agents-doc:section=DEVELOPMENT:END -->
 
-<!-- managed:readme-agents-doc:section=LICENSE:BEGIN -->
 ## License
 
 {{LICENSE_NAME}}. See [LICENSE]({{LICENSE_PATH}}).
-<!-- managed:readme-agents-doc:section=LICENSE:END -->

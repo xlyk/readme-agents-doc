@@ -91,17 +91,14 @@ See [`nested-scoping.md`](./nested-scoping.md).
 - **Do not** include secrets or paths to secret files. Reference `.env.example` and stop.
 - **Do not** include user-facing marketing prose. AGENTS.md is for agents and contributors.
 
-## Managed regions
+## Managed sections
 
-Every section this template produces is wrapped in:
-
-```
-<!-- managed:readme-agents-doc:section=NAME:BEGIN -->
-...
-<!-- managed:readme-agents-doc:section=NAME:END -->
-```
-
-On re-run the skill replaces the *content between markers* only. To pin a section against overwrites, remove its BEGIN/END markers — the skill treats unmarked content as human-owned and never touches it.
+Every section this template produces is a level-2 Markdown heading (`## …`).
+On re-run the skill replaces the body under each heading it owns and leaves the
+rest of the file untouched. To pin a section against overwrites, rename its
+heading to one the templates don't own — the skill only manages its own
+headings and treats everything else as human-owned. See
+`references/managed-regions.md`.
 
 ## Compatibility notes
 

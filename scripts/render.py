@@ -13,8 +13,8 @@ Reads:
   .readme-agents-doc/scope-plan.json (optional)
 
 Writes:
-  README.md  (root, managed regions only)
-  AGENTS.md  (root, managed regions only)
+  README.md  (root; managed sections rewritten, rest preserved)
+  AGENTS.md  (root; managed sections rewritten, rest preserved)
   <scope>/AGENTS.md  (per scoped subsystem)
   CLAUDE.md  (only when --emit-claude-bridge is passed)
 
@@ -22,15 +22,12 @@ Template syntax:
   {{VAR}}       — scalar substitution
   {{#LIST}}...{{/LIST}} — loop over list of dicts; inner {{FIELD}} referenced
   {{#FLAG}}...{{/FLAG}} — conditional block, keeps body when FLAG truthy
-  Managed regions:
-    <!-- managed:readme-agents-doc:section=NAME:BEGIN -->
-    ...
-    <!-- managed:readme-agents-doc:section=NAME:END -->
 
-On re-run:
-  - Existing managed regions are replaced with re-rendered content.
-  - Everything outside markers is preserved verbatim.
-  - When no managed markers exist yet, the file is created fresh with markers.
+Managed sections are anchored by their Markdown heading — no HTML markers.
+On re-run (see merge_managed):
+  - Each managed heading's body is replaced with re-rendered content.
+  - Sections the templates don't own, and the title/intro preamble, are preserved.
+  - Managed headings absent from the file are appended in template order.
 
 Usage:
   render.py [--repo PATH] [--style thin|verbose] [--emit-claude-bridge] [--dry-run]
@@ -88,46 +85,87 @@ def render_template(tmpl: str, ctx: dict) -> str:
     return VAR_RE.sub(var_repl, tmpl)
 
 
-# ---- Managed regions --------------------------------------------------------
+# ---- Managed regions (heading-anchored) ------------------------------------
+#
+# Managed sections are tracked by their Markdown heading, not by HTML-comment
+# markers. The rendered template defines the set of managed headings; on re-run
+# each managed section's body is replaced in place, sections the template does
+# not own are preserved verbatim, and template sections absent from the file are
+# appended in template order. The preamble (title + intro before the first
+# level-2 heading) is preserved from the existing file when present.
+#
+# Contract for humans: keep your own prose under its own `##` heading. Loose
+# prose inside a managed section is part of that section and will be replaced.
 
-MANAGED_BEGIN = "<!-- managed:readme-agents-doc:section={}:BEGIN -->"
-MANAGED_END   = "<!-- managed:readme-agents-doc:section={}:END -->"
-REGION_RE = re.compile(
-    r"<!-- managed:readme-agents-doc:section=(\w+):BEGIN -->(.*?)<!-- managed:readme-agents-doc:section=\1:END -->",
-    re.DOTALL,
-)
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+H2_RE = re.compile(r"^(#{1,2})\s+(.+?)\s*$")
+
+
+def _norm_heading(text: str) -> str:
+    """Normalize a heading for matching: collapse space, lowercase, drop trailing punctuation."""
+    return re.sub(r"\s+", " ", text).strip().lower().rstrip(":").rstrip("—-").strip()
+
+
+def split_sections(md: str) -> tuple[str, list[tuple[str, str]]]:
+    """Split markdown into (preamble, [(norm_heading, section_text), ...]).
+
+    A section begins at a level-1 or level-2 ATX heading found outside fenced
+    code blocks and runs to the next such heading. `#` inside ``` / ~~~ fences
+    is ignored so code comments never look like headings. The preamble is
+    everything before the first level-2 heading (title + any intro).
+    """
+    lines = md.splitlines(keepends=True)
+    in_fence = False
+    boundaries: list[int] = []
+    for i, line in enumerate(lines):
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = H2_RE.match(line)
+        if m and len(m.group(1)) == 2:  # only '##' opens a managed section
+            boundaries.append(i)
+    if not boundaries:
+        return md, []
+    preamble = "".join(lines[: boundaries[0]])
+    sections: list[tuple[str, str]] = []
+    for idx, start in enumerate(boundaries):
+        end = boundaries[idx + 1] if idx + 1 < len(boundaries) else len(lines)
+        text = "".join(lines[start:end])
+        heading = H2_RE.match(lines[start]).group(2)
+        sections.append((_norm_heading(heading), text))
+    return preamble, sections
 
 
 def merge_managed(existing: str, rendered: str) -> str:
-    """Replace existing managed regions with newly-rendered ones; preserve rest."""
+    """Merge freshly-rendered managed sections into an existing file by heading."""
     if not existing.strip():
         return rendered
 
-    # Extract new regions keyed by section name.
-    new_regions: dict[str, str] = {}
-    for m in REGION_RE.finditer(rendered):
-        new_regions[m.group(1)] = m.group(0)
-
-    # If existing has no managed regions at all, replace fully (first-run fresh).
-    if not REGION_RE.search(existing):
+    _, rendered_sections = split_sections(rendered)
+    managed = dict(rendered_sections)  # norm_heading -> rendered section text
+    if not managed:
         return rendered
 
-    def sub(m: re.Match) -> str:
-        name = m.group(1)
-        return new_regions.get(name, m.group(0))
+    existing_preamble, existing_sections = split_sections(existing)
+    if not existing_sections:
+        # Nothing to anchor to: keep the existing text as preamble, append all.
+        body = "\n\n".join(text.rstrip() for _, text in rendered_sections)
+        return existing.rstrip() + "\n\n" + body + "\n"
 
-    merged = REGION_RE.sub(sub, existing)
-
-    # Any new regions not present in existing → append at end.
-    present = set(REGION_RE.findall(merged))  # returns names first-group only if used with findall & no capturing groups; safer: re-iterate
-    present_names = {m.group(1) for m in REGION_RE.finditer(merged)}
-    appended = [
-        content for name, content in new_regions.items()
-        if name not in present_names
-    ]
-    if appended:
-        merged = merged.rstrip() + "\n\n" + "\n\n".join(appended) + "\n"
-    return merged
+    blocks = [existing_preamble.rstrip()]
+    consumed: set[str] = set()
+    for key, text in existing_sections:
+        if key in managed:
+            blocks.append(managed[key].rstrip())
+            consumed.add(key)
+        else:
+            blocks.append(text.rstrip())  # human-owned section, preserved
+    for key, text in rendered_sections:
+        if key not in consumed:
+            blocks.append(text.rstrip())  # new managed section, appended
+    return "\n\n".join(b for b in blocks if b) + "\n"
 
 
 # ---- Context builders -------------------------------------------------------
