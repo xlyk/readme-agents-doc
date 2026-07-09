@@ -15,7 +15,7 @@ Map of which reference to load at each decision point. Load only what you need �
 - `pr-intelligence.md` — if user is deciding whether to install gh
 
 ### Phase 1 — Audit
-- `managed-regions.md` — marker syntax and idempotent update algorithm
+- `managed-regions.md` — heading-anchored sections and the idempotent update algorithm
 
 ### Phase 2 — Recon
 - `recon-workflow.md` — the 4-phase inventory pass

@@ -1,98 +1,76 @@
-# Managed regions
+# Managed sections
 
-The mechanism that lets this skill re-run without eating human edits.
+The mechanism that lets this skill re-run without eating human edits. Sections
+are anchored by their **Markdown heading** — there are no HTML-comment markers.
 
-## Marker syntax
+## How it works
 
-```
-<!-- managed:readme-agents-doc:section=NAME:BEGIN -->
-...content...
-<!-- managed:readme-agents-doc:section=NAME:END -->
-```
+Every section the templates emit is a level-2 heading (`## …`). The rendered
+template defines the set of *managed* headings. On a re-run, `scripts/render.py`
+(`merge_managed`) walks the existing file and:
 
-- `NAME` is a section identifier, uppercase snake case (e.g. `HERO`, `PURPOSE`, `GOTCHAS`)
-- Both markers must be on their own lines
-- Content between markers is agent-owned; content outside markers is human-owned
+- **Replaces** the body of each managed heading it finds, in place.
+- **Preserves** verbatim any heading the templates do not own (your own prose).
+- **Appends** managed headings that are missing from the file, in template order.
+- **Keeps** the preamble — the title (`# …`) and any intro before the first
+  `##` — from the existing file. The preamble is human-owned after first write.
 
-## Idempotence contract
+Heading matching is case- and trailing-punctuation-insensitive (`## Gotchas`,
+`## gotchas`, and `## Gotchas:` all match). Headings inside fenced code blocks
+(```` ``` ```` / `~~~`) are ignored, so a `#` comment in a shell snippet never
+looks like a section boundary.
 
-The render engine (`scripts/render.py`) obeys three rules:
+## The one contract for humans
 
-1. **First run, no markers present:** Write the file fresh with markers.
-2. **Re-run, markers present:** Replace only content between existing markers. Preserve everything outside verbatim.
-3. **Re-run, new sections added to template:** Append the new sections at end-of-file (still wrapped in markers).
+**Keep your own prose under its own `##` heading**, and don't give it a name the
+templates use (see the list below). Loose prose placed *inside* a managed
+section — between its heading and the next `##` — is part of that section and
+will be replaced on the next run. If you want to keep it, give it a heading.
 
-## Section names used by this skill
+## Section headings owned by this skill
 
-**README.md:**
+**README.md:** `Why <project>`, `Quickstart`, `Features`, `Usage`,
+`Architecture`, `Gotchas`, `Development`, `License`. (The hero — title +
+tagline — is the preamble, written once and preserved thereafter.)
 
-- `HERO`
-- `WHY`
-- `QUICKSTART`
-- `FEATURES`
-- `USAGE`
-- `ARCHITECTURE`
-- `GOTCHAS`
-- `DEVELOPMENT`
-- `LICENSE`
+**AGENTS.md (thin + verbose):** `Architecture at a glance` / `Architecture`,
+`Build, test, run`, `Code style`, `Testing`, `Security & secrets`,
+`PR conventions`, `Gotchas`, `Scoped AGENTS.md files`, and
+`Design decisions worth knowing` (verbose only). (The purpose line is preamble.)
 
-**AGENTS.md (thin + verbose):**
+**Scoped AGENTS.md:** `What's different here`, `Local commands`, `Local gotchas`.
 
-- `PURPOSE`
-- `ARCHITECTURE`
-- `BUILD_TEST`
-- `STYLE`
-- `TESTING`
-- `SECURITY`
-- `PR_CONVENTIONS`
-- `GOTCHAS`
-- `SCOPED`
-- `DECISIONS` (verbose only)
-
-**Scoped AGENTS.md:**
-
-- `SCOPED_HEADER`
-- `SCOPED_OVERRIDES`
-- `SCOPED_COMMANDS`
-- `SCOPED_GOTCHAS`
-
-**CLAUDE.md bridge:**
-
-- `CLAUDE_BRIDGE` (contains only `@AGENTS.md`)
-- `CLAUDE_EXTRAS`
+**CLAUDE.md bridge:** `Claude-specific notes`. (The `# CLAUDE.md` + `@AGENTS.md`
+bridge itself is preamble, written once.)
 
 ## Pinning a section against overwrites
 
-To lock a section — say your team wrote a bespoke `WHY` paragraph and doesn't want the skill to touch it — **delete the BEGIN/END markers around that section**. The skill treats unmarked content as human-owned and never modifies it.
-
-To resume regeneration, re-insert the markers around the section body.
+To lock a section — say you rewrote the `Why` paragraph and don't want the skill
+to touch it — **rename its heading** to something the templates don't own (e.g.
+`## Why it exists`). The skill only manages headings its templates emit; anything
+else is preserved. Rename it back to resume regeneration.
 
 ## Preserving user prose during first-run adoption
 
 First-time users often have an existing README with hand-written prose. The skill:
 
-1. Detects no managed markers exist.
-2. Prompts: "Append with markers (recommended) / replace whole file / cancel".
-3. If "append with markers": wraps the existing content in a single `<!-- managed:...LEGACY:BEGIN -->` … `END` pair *before* inserting new sections. This effectively pins the human prose.
-4. Persists choice to `.readme-agents-doc/config.json`.
+1. Detects that none of the managed headings are present.
+2. Prompts: "Merge managed sections in (recommended) / replace whole file / cancel".
+3. On merge: existing sections are preserved and the skill's sections are appended
+   (or replaced where a heading already matches). Give bespoke prose its own
+   heading so a managed heading never collides with it.
+4. Persists the choice to `.readme-agents-doc/config.json`.
 
 ## Diff-safe re-runs
 
-Since only regions between markers change:
+Because only managed section bodies change:
 
-- `git diff` after a re-run only shows managed-region deltas
-- Merge conflicts are localized to the sections the skill regenerated
-- Reviewers can eyeball the diff without wading through unchanged text
-
-## Debugging marker drift
-
-Sometimes a marker gets mangled (e.g. by a formatter that eats HTML comments). Symptoms:
-
-- One BEGIN marker with no END → skill treats *the rest of the file* as managed and overwrites it
-- Mismatched section name between BEGIN and END → skill fails silently, leaves file untouched
-
-Fix: run `scripts/verify.py --strict`; it flags orphan markers with warning `M1`.
+- `git diff` after a re-run shows just the regenerated sections.
+- Merge conflicts stay localized to the sections the skill rewrote.
+- Reviewers can eyeball the diff without wading through unchanged text.
 
 ## Format stability
 
-The marker format is versioned by literal string: `readme-agents-doc:section=`. If the format ever changes, the version bump comes with a migration script; existing markers remain readable.
+Matching is by normalized heading text. If a template's heading text changes
+between skill versions, the old heading stops matching and the new one is
+appended — so heading renames in templates ship with a migration note.

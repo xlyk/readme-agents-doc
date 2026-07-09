@@ -80,11 +80,11 @@ If no build/test/lint/run command survives `verify_commands.py`, either:
 - Commands prefixed with `$` — makes copy-paste error-prone
 - Commands that require `sudo` without saying why — trust-eroding; state the reason
 
-## Managed-region anti-patterns
+## Managed-section anti-patterns
 
-- Orphan BEGIN marker without matching END → `verify.py` flags M1 (rest of file is treated as managed and overwritten)
-- Markers inside code fences → the fence eats them; move outside
-- Renamed section markers (e.g. old skill version used `overview`) → skill treats them as unknown and *appends* new sections; delete the stale ones
+- Loose human prose placed *inside* a managed section (between its heading and the next `##`) → it is part of that section and gets replaced on re-run; give it its own heading
+- Giving a human section the same heading the templates own (e.g. `## Gotchas`) → the skill will overwrite it; rename to something distinct to pin it
+- Renaming a template heading between skill versions (e.g. old `## Overview` → new `## Why`) → the old heading stops matching and the new section is *appended*; delete the stale one
 
 ## Secret anti-patterns (X3 → fail with exit 3)
 
@@ -112,7 +112,7 @@ If any match, the run fails immediately. Do not attempt to fix by removing only 
 
 ## Rendering anti-patterns
 
-- Rewriting content outside markers on re-run — never
+- Rewriting sections the templates don't own, or the title/intro preamble, on re-run — never
 - Emitting a `README.md` with no `Gotchas` section because Passes 1-3 came up empty — halt with rubric error instead
 
 ## When to override the rubric

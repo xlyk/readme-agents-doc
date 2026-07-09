@@ -31,7 +31,7 @@ The north-star document. `scripts/verify.py` reads this file and reports pass/fa
 | A8 | **Gotchas** | Non-obvious behaviors. Cite PR numbers when discovered from `gh`. | Section present. Every bullet either cites a source or is marked `[human-added]`. |
 | A9 | **Size cap** | ≤ 32 KiB (Codex limit). | Byte count. |
 | A10 | **Line budget** | Root file 100–200 lines. | Line count between 100 and 200 inclusive. |
-| A11 | **Managed regions** | Every generated section wrapped in markers. | Regex scan for BEGIN/END pairs. |
+| A11 | **Managed sections** | Every generated section is a distinct `##` heading; no HTML-comment markers. | Regex scan finds no `<!-- managed:` markers; managed headings present. |
 | A12 | **Nested scoping** | Monorepos have per-subsystem `AGENTS.md`. | If > 1 subsystem detected in `inventory.json`, scoped files exist. |
 | A13 | **Prose quality** | Same as R10. | Same grep. |
 
@@ -56,6 +56,6 @@ Verifier exit codes:
 
 ## How the rubric is applied at each phase
 
-- **Phase 5 (render)**: templates are structured so R1–R9 and A1–A11 sections are always emitted (empty state uses "None yet" placeholders that pass the check)
+- **Phase 5 (render)**: templates are structured so R1–R9 and A1–A11 sections are always emitted as `##` headings (empty state uses "None yet" placeholders that pass the check)
 - **Phase 6 (verify)**: full scan, produces per-criterion pass/warn/fail report
 - **Drift mode**: verify runs against existing files without writing; report shows which criteria degraded since last run

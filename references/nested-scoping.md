@@ -56,8 +56,8 @@ This makes scoping powerful: opening `packages/cli/bin/cli.ts` pulls both the ro
 If a repo already has ad-hoc `packages/*/README.md` files but no `AGENTS.md`:
 
 1. Run the skill at repo root — it creates `AGENTS.md` at root and scoped files under `packages/*/`
-2. Existing per-package `README.md` content stays intact (outside managed markers)
-3. First-time run wraps the existing per-package README content in markers if the user opts in
+2. Existing per-package `README.md` content stays intact (any heading the templates don't own is preserved)
+3. First-time run merges the skill's sections in alongside the existing per-package README content if the user opts in
 
 ## When NOT to scope
 

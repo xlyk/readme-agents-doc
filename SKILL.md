@@ -1,6 +1,6 @@
 ---
 name: readme-agents-doc
-description: Generates and idempotently updates high-quality README.md and AGENTS.md files for any repository. Uses a 4-phase recon pass (manifests → architecture → conventions → artifacts), then a Purpose & Gotchas discovery phase, then optional PR intelligence via gh, then template-driven rendering with managed-region markers for safe re-runs. Optionally leverages RTK for token compression, ast-grep for AST-aware code exploration, and gh for merged-PR context. Nests writing-clearly-and-concisely for prose quality.
+description: Generates and idempotently updates high-quality README.md and AGENTS.md files for any repository. Uses a 4-phase recon pass (manifests → architecture → conventions → artifacts), then a Purpose & Gotchas discovery phase, then optional PR intelligence via gh, then heading-anchored template rendering for safe re-runs. Optionally leverages RTK for token compression, ast-grep for AST-aware code exploration, and gh for merged-PR context. Nests writing-clearly-and-concisely for prose quality.
 license: MIT
 metadata:
   version: '1.0.0'
@@ -21,7 +21,7 @@ Generate or refresh a project's `README.md` and `AGENTS.md` (and optionally `CLA
 
 - **AGENTS.md is canonical.** `README.md` is human-facing. `CLAUDE.md` is a thin `@AGENTS.md` import. No duplicated content.
 - **Recon before reasoning.** Detect via Glob/Grep on manifests; never full-file reads during discovery.
-- **Enhance in place, never blind overwrite.** Managed regions preserve human-authored prose.
+- **Enhance in place, never blind overwrite.** Managed sections, tracked by their Markdown heading, preserve human-authored prose. See `references/managed-regions.md`.
 - **Why + Gotchas are required.** Every generated file answers *why this project exists* and *what surprises new users*.
 - **Progressive disclosure.** This file stays short. Deep guidance lives in `references/`.
 - **Optional tooling, graceful fallback.** RTK, ast-grep, and gh add signal when present; skill works without them.
@@ -48,7 +48,7 @@ Run `scripts/preflight.sh`. Reads `.readme-agents-doc/config.json`. If absent, p
 **Load:** `references/rtk-integration.md`, `references/ast-grep-patterns.md`, `references/pr-intelligence.md` (only the sections matching enabled tools).
 
 ### Phase 1 — Audit
-Read existing `README.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, CI workflow files, and `CHANGELOG.md`. Extract managed regions marked with `<!-- managed:readme-agents-doc:section=NAME:BEGIN -->` … `END`. Preserve everything outside markers verbatim.
+Read existing `README.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, CI workflow files, and `CHANGELOG.md`. Note which section headings the skill owns (see `references/managed-regions.md`); everything under a heading the templates don't own — and the title/intro preamble — is human-authored and preserved verbatim.
 
 **Load:** `references/managed-regions.md`
 
@@ -91,7 +91,7 @@ Run `scripts/extract_commands.py` to auto-pull build/test/lint commands from `Ma
 **Load:** `references/stack-fingerprints.md`
 
 ### Phase 5 — Generate/Update
-Run `scripts/render.py`. Fills `templates/README.md.tmpl` and `templates/AGENTS.md.tmpl` from `inventory.json` + `purpose.json` + `pr-intel.json`. Idempotent: only touches managed regions. Emits scoped `AGENTS.md` per detected subsystem. Emits `CLAUDE.md` bridge if `--emit-claude-bridge` is set.
+Run `scripts/render.py`. Fills `templates/README.md.tmpl` and `templates/AGENTS.md.tmpl` from `inventory.json` + `purpose.json` + `pr-intel.json`. Idempotent: on re-run it rewrites only the sections it owns (matched by heading), preserves other sections and the preamble verbatim, and appends any newly-added template sections. Emits scoped `AGENTS.md` per detected subsystem. Emits `CLAUDE.md` bridge if `--emit-claude-bridge` is set.
 
 **Before any prose is written, load** `references/prose-standards.md` (which loads the nested writing skill).
 
@@ -123,8 +123,8 @@ Run `scripts/verify.py`. Checks:
 
 ## First-time run vs re-run
 
-- **First run**: no managed regions exist. Skill offers to append with markers (recommended) or full replace. Persists choice.
-- **Re-run**: only managed regions are re-rendered. Everything outside markers is preserved verbatim.
+- **First run**: none of the skill's section headings are present. Skill offers to merge its sections in (recommended — preserves existing prose under its own headings) or full replace. Persists choice.
+- **Re-run**: only sections whose headings the skill owns are re-rendered. Other sections and the title/intro preamble are preserved verbatim.
 
 ## Artifacts
 
